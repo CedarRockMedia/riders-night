@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider's Night Vote</title>
+<meta name="claude:search" content="A live audience voting app for a songwriting competition show. Viewers read two teams' song choruses and tap to vote for one, a big bar screen shows the live vote meter and countdown, and the host opens and closes each round. Dark honky-tonk neon look, like a phone-vote screen over a bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Yellowtail&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0c13;--bg2:#17131d;--panel:#211b29;--line:#3a3042;--ink:#f5ede0;--mut:#bcb0c2;--amber:#f2a93b;--red:#ff4f5f;--blue:#4fa6ff;--pink:#ff7ab8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 20px 0;text-align:center;background:radial-gradient(ellipse at 30% 0%,rgba(255,122,184,.22),transparent 60%),radial-gradient(ellipse at 80% 10%,rgba(79,166,255,.16),transparent 55%)}
+.w1{font:400 clamp(44px,10vw,76px)/.95 "Yellowtail",cursive;color:#ffe9f2;text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 40px var(--pink)}
+.w2{font:400 clamp(18px,3.4vw,26px)/1 "Bebas Neue";letter-spacing:.5em;color:#e9f4ff;text-shadow:0 0 6px #fff,0 0 14px var(--blue);margin:4px 0 0 .5em}
+nav{display:flex;justify-content:center;gap:8px;padding:16px 12px;flex-wrap:wrap}
+nav button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
+nav button[aria-selected=true]{background:var(--amber);color:#24160a;border-color:var(--amber)}
+.mode{font-size:13px;color:var(--mut);text-align:center;padding:0 16px 6px}
+</style>
+<header>
+  <div class="w1">Rider's Night</div><div class="w2">NASHVILLE</div>
+  <nav role="tablist">
+    <button role="tab" data-v="vote" aria-selected="true">Vote</button>
+    <button role="tab" data-v="screen" aria-selected="false">Bar screen</button>
+    <button role="tab" data-v="host" aria-selected="false">Host controls</button>
+  </nav>
+  <div class="mode" id="mode">Connecting…</div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px 16px 48px}
+section[hidden]{display:none}
+.phone{max-width:440px;margin:0 auto}
+.status{text-align:center;font:400 30px/1.1 "Bebas Neue";letter-spacing:.04em;margin:6px 0 2px}
+.sub{text-align:center;color:var(--mut);margin:0 0 16px}
+.title{text-align:center;font:400 22px/1.2 "Bebas Neue";letter-spacing:.06em;color:var(--amber);margin:0 0 14px}
+.team{background:var(--panel);border:1px solid var(--line);border-top:4px solid;border-radius:14px;padding:16px;margin-bottom:14px}
+.team.r{border-top-color:var(--red)}.team.b{border-top-color:var(--blue)}
+.team h3{margin:0;font:400 28px/1 "Bebas Neue";letter-spacing:.03em}
+.team .who{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.lyr{font:400 15px/1.55 "Courier Prime",monospace;background:var(--bg);border-radius:8px;padding:12px;margin:0 0 12px;white-space:pre-line}
+.vb{width:100%;min-height:56px;border:0;border-radius:12px;color:#fff;font:700 18px "Source Sans 3";letter-spacing:.06em}
+.r .vb{background:var(--red)}.b .vb{background:var(--blue);color:#0f0c13}
+.vb:disabled{opacity:.35;cursor:default}
+.team.mine{box-shadow:0 0 0 2px var(--ink)}
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center;color:var(--mut);font-size:15px}
+.note b{color:var(--ink)}
+</style>
+<main>
+<section id="vote">
+  <div class="phone">
+    <div class="status" id="vStatus">Voting opens soon</div>
+    <p class="sub" id="vSub">Listen to both songs. When the host says "phones up," pick one.</p>
+    <p class="title">Tonight's title: "Neon in the Rearview"</p>
+    <div class="team r" id="cardR">
+      <h3>Team Red · The Broadway Riders</h3>
+      <div class="who">Maggie, Devon and Luis</div>
+      <p class="lyr">Neon in the rearview,
+Broadway burnin' gold,
+Every bar I played for tips,
+every dream I sold.</p>
+      <button class="vb" id="voteR" disabled>Vote Team Red</button>
+    </div>
+    <div class="team b" id="cardB">
+      <h3>Team Blue · The Music Row Riders</h3>
+      <div class="who">Jacob, Rae and Tess</div>
+      <p class="lyr">Neon in the rearview,
+a little less pain,
+a little more free
+every mile of the rain.</p>
+      <button class="vb" id="voteB" disabled>Vote Team Blue</button>
+    </div>
+    <div class="note" id="vNote">One vote per person. You can change it until voting closes.</div>
+  </div>
+</section>
+
+<style>
+.screen{background:linear-gradient(#1d1724,#140f19);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,40px);box-shadow:0 0 0 1px rgba(255,122,184,.15),0 24px 70px rgba(0,0,0,.55)}
+.sTop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sTop h2{margin:0;font:400 clamp(30px,6vw,56px)/1 "Bebas Neue";letter-spacing:.03em}
+.clock{font:400 clamp(44px,10vw,96px)/1 "Bebas Neue";color:var(--amber);text-shadow:0 0 18px rgba(242,169,59,.45)}
+.names{display:flex;justify-content:space-between;margin:22px 0 8px;font:400 clamp(22px,4.4vw,40px)/1 "Bebas Neue";letter-spacing:.04em}
+.names .r{color:var(--red)}.names .b{color:var(--blue)}
+.meter{height:clamp(40px,8vw,72px);border-radius:999px;overflow:hidden;display:flex;background:#2a2230}
+.meter i{display:block;height:100%;transition:width .8s ease}
+#mR{background:var(--red);width:50%}#mB{background:var(--blue);width:50%}
+.pcts{display:flex;justify-content:space-between;margin-top:10px;font:400 clamp(36px,8vw,80px)/1 "Bebas Neue"}
+.pcts .r{color:var(--red)}.pcts .b{color:var(--blue)}
+.total{text-align:center;color:var(--mut);margin-top:6px;font-size:17px}
+.win{text-align:center;margin-top:18px;font:400 clamp(30px,6vw,60px)/1 "Bebas Neue";letter-spacing:.04em;min-height:1em}
+</style>
+<section id="screen" hidden>
+  <div class="screen">
+    <div class="sTop"><h2>"Neon in the Rearview" · Live vote</h2><div class="clock" id="clock">--</div></div>
+    <div class="names"><span class="r">Team Red</span><span class="b">Team Blue</span></div>
+    <div class="meter"><i id="mR"></i><i id="mB"></i></div>
+    <div class="pcts"><span class="r" id="pR">0%</span><span class="b" id="pB">0%</span></div>
+    <div class="total" id="tot">No votes yet</div>
+    <div class="win" id="win"></div>
+  </div>
+</section>
+
+<style>
+.host{max-width:640px;margin:0 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.hb{flex:1 1 180px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700}
+.hb.go{background:var(--amber);color:#24160a;border-color:var(--amber)}
+.hb.stop{background:var(--red);border-color:var(--red)}
+.host h3{font:400 26px/1 "Bebas Neue";letter-spacing:.03em;margin:22px 0 4px}
+.host p{color:var(--mut);margin:0 0 6px}
+label{display:flex;gap:10px;align-items:center;color:var(--mut)}
+select{font:16px "Source Sans 3";background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+#hMsg{min-height:1.5em;color:var(--amber);margin-top:8px}
+</style>
+<section id="host" hidden>
+  <div class="host">
+    <h3>Run the vote</h3>
+    <p>Open voting when both teams have played. Everyone's phone and the bar screen update live.</p>
+    <label for="len">Voting window <select id="len"><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
+    <div class="row">
+      <button class="hb go" id="open">Phones up: open voting</button>
+      <button class="hb stop" id="close">Close voting now</button>
+    </div>
+    <div class="row">
+      <button class="hb" id="reset">New round: clear the board</button>
+    </div>
+    <h3>Demo crowd</h3>
+    <p>For showing the app alone. Adds pretend votes to this screen only; nothing is saved and real voters never see them.</p>
+    <div class="row">
+      <button class="hb" id="crowd">Add a demo crowd</button>
+      <button class="hb" id="crowdOff">Remove demo crowd</button>
+    </div>
+    <div id="hMsg" role="status"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let db=null,me=null,round={status:'waiting',n:1,endsAt:0},votes={},myVote=null,demo={r:0,b:0},demoT=null,live=false;
+
+/* tabs */
+const show=v=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['vote','screen','host'].forEach(s=>$(s).hidden=s!==v);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+const h=location.hash.slice(1);if(['vote','screen','host'].includes(h))show(h);
+addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(['vote','screen','host'].includes(x))show(x)});
+
+const isOpen=()=>round.status==='open'&&Date.now()<round.endsAt;
+
+function render(){
+  let r=0,b=0;for(const k in votes){const v=votes[k];if(v.round===round.n){if(v.team==='r')r++;else if(v.team==='b')b++}}
+  r+=demo.r;b+=demo.b;const t=r+b;
+  const pr=t?Math.round(r*100/t):50,pb=t?100-pr:50;
+  $('mR').style.width=pr+'%';$('mB').style.width=pb+'%';
+  $('pR').textContent=t?pr+'%':'0%';$('pB').textContent=t?pb+'%':'0%';
+  $('tot').textContent=t?t+' vote'+(t===1?'':'s')+(demo.r+demo.b?' (includes demo crowd)':''):'No votes yet';
+  const open=isOpen();
+  const left=open?Math.max(0,Math.ceil((round.endsAt-Date.now())/1000)):0;
+  $('clock').textContent=open?(left>=60?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left+'s'):round.status==='waiting'?'--':'Closed';
+  $('win').textContent=!open&&round.status!=='waiting'&&t?(r===b?'Dead heat':(r>b?'Team Red':'Team Blue')+' wins'):'';
+  $('win').style.color=r>b?'var(--red)':r<b?'var(--blue)':'var(--amber)';
+  const mine=myVote&&myVote.round===round.n?myVote.team:null;
+  $('voteR').disabled=!open;$('voteB').disabled=!open;
+  $('cardR').classList.toggle('mine',mine==='r');$('cardB').classList.toggle('mine',mine==='b');
+  $('voteR').textContent=mine==='r'?'Your vote: Team Red':'Vote Team Red';
+  $('voteB').textContent=mine==='b'?'Your vote: Team Blue':'Vote Team Blue';
+  if(open){$('vStatus').textContent='Voting is open · '+left+'s';$('vSub').textContent='Tap the song you want to win.'}
+  else if(round.status==='waiting'){$('vStatus').textContent='Voting opens soon';$('vSub').textContent='Listen to both songs. When the host says "phones up," pick one.'}
+  else{$('vStatus').textContent='Voting is closed';$('vSub').textContent=t?(r===b?'It\'s a tie.':(r>b?'Team Red':'Team Blue')+' takes the night, '+Math.max(pr,pb)+'%.'):'No votes were cast.'}
+}
+setInterval(()=>{if(round.status==='open')render()},500);
+
+async function cast(team){
+  if(!isOpen())return;
+  myVote={team,round:round.n,at:Date.now()};
+  if(db&&me){try{await db.doc('votes/'+me.id).set(myVote)}catch(e){$('vNote').textContent='Your vote could not be saved. You may only have view access to this page.';myVote=null}}
+  else{votes['local']=myVote}
+  render();
+}
+$('voteR').addEventListener('click',()=>cast('r'));
+$('voteB').addEventListener('click',()=>cast('b'));
+
+const msg=t=>{$('hMsg').textContent=t};
+async function setRound(next){
+  if(db){try{await db.doc('rounds/current').set(next)}catch(e){msg('Only the page owner can run the vote.');return}}
+  else{round=next;render()}
+  msg('');
+}
+function closeVote(){setRound({...round,status:'closed',endsAt:Math.min(round.endsAt||Date.now(),Date.now())})}
+$('open').addEventListener('click',()=>{const s=+$('len').value;setRound({...round,status:'open',endsAt:Date.now()+s*1000});msg('Voting is open for '+s+' seconds.')});
+$('close').addEventListener('click',()=>{closeVote();msg('Voting closed.')});
+$('reset').addEventListener('click',()=>{demo={r:0,b:0};clearInterval(demoT);setRound({status:'waiting',n:(round.n||1)+1,endsAt:0});if(!db)votes={};msg('Board cleared for a new round.')});
+$('crowd').addEventListener('click',()=>{clearInterval(demoT);let i=0;demoT=setInterval(()=>{if(++i>40){clearInterval(demoT);return}demo[Math.random()<.54?'b':'r']+=1+Math.floor(Math.random()*4);render()},350);msg('Demo crowd voting on this screen.')});
+$('crowdOff').addEventListener('click',()=>{clearInterval(demoT);demo={r:0,b:0};render();msg('Demo crowd removed.')});
+
+render();
+
+/* live connection */
+(async()=>{
+  const timer=setTimeout(()=>{if(!live)$('mode').textContent='Practice mode: votes stay on this device. Open the shared page while signed in to vote live.'},10000);
+  try{
+    const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(!d||!u){clearTimeout(timer);$('mode').textContent='Practice mode: votes stay on this device.';return}
+    db=d;me={id:await u.id()};
+    db.doc('rounds/current').onSnapshot(s=>{live=true;clearTimeout(timer);$('mode').textContent='Live: every vote shows on the bar screen.';const v=s.exists?s.data():null;round=v?{...v}:{status:'waiting',n:1,endsAt:0};render()},()=>{$('mode').textContent='Could not reach the live vote. Try reloading.'});
+    db.collection('votes').onSnapshot(qs=>{const n={};qs.docs.forEach(x=>{n[x.id]=x.data()});votes=n;const m=votes[me.id];myVote=m||null;render()},()=>{});
+  }catch(e){clearTimeout(timer);$('mode').textContent='Practice mode: votes stay on this device.'}
+})();
+}
+</script>
+</body>
+</html>
